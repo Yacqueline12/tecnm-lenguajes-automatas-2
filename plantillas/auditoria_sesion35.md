@@ -149,6 +149,7 @@ int en_pila(int total, int flotantes) {
 
 ### Reporte Crítico
 *¿Qué caso borde o problema omitió la IA y cómo lo solucionaste?*
-> Durante la auditoría identifiqué que el Test Harness no comprueba todos los casos límite de la asignación de registros. Por ejemplo, no verifica el último registro flotante disponible (%xmm7), el primer argumento flotante que debe enviarse a la pila (%xmm8), ni los casos de índices negativos o tipos desconocidos. Tampoco prueba parámetros inválidos en la función en_pila(). Aunque la implementación contempla estas situaciones mediante validaciones, consideré importante identificarlas y proponer pruebas adicionales para comprobarlas. La solución utiliza verificaciones de límites antes de acceder a los arreglos y valida que los parámetros de en_pila() sean correctos. Así se evita acceder a posiciones fuera de los límites y se obtiene un cálculo correcto de los argumentos enviados a la pila.
+> Identifiqué que la IA no contempló en las pruebas todos los casos límite, como los índices negativos, los tipos desconocidos y los argumentos que exceden los ocho registros flotantes. Para solucionarlo, revisé las validaciones del código y comprobé que los índices negativos o fuera del rango permitido devuelvan "pila", que los tipos no reconocidos también devuelvan "pila" y que los parámetros inválidos de en_pila() devuelvan -1. Así se evitan accesos fuera de los límites de los arreglos y se garantiza un cálculo correcto.
 ---
+
 **Firma digital:** [Yacqueline12]
