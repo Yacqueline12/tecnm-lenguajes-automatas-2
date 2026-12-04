@@ -58,87 +58,65 @@ Output: proporciona el código completo en C para ambas funciones, acompañado d
 #include "api_sesion27.h"
 #include <stdio.h>
 
-/* Funcion auxiliar para guardar una instruccion TAC */
-static int guardar_operacion(char destino[][64],
-                             int posicion,
-                             const char *formato,
-                             int a,
-                             const char *b,
-                             int c) {
-
-    int resultado;
-
-    resultado = snprintf(destino[posicion], 64,
-                         formato, a, b, c);
-
-    return resultado >= 0 && resultado < 64;
-}
-
-
 int emitir_acceso(char lineas[][64], int max,
-                  const char *base, const char *indice,
-                  int ancho, int *temporales) {
+                  const char *base,
+                  const char *indice,
+                  int ancho,
+                  int *temporales)
+{
+    int actual;
 
-    int t;
-
-    if (!lineas || !base || !indice || !temporales ||
-        max < 2 || ancho <= 0) {
+    if (!lineas || !base || !indice || !temporales)
         return 0;
-    }
 
-    t = *temporales;
-
-    if (!guardar_operacion(lineas, 0, "_t%d = %s * %d",
-                           t, indice, ancho)) {
+    if (max < 2 || ancho <= 0)
         return 0;
-    }
 
-    if (!guardar_operacion(lineas, 1, "_t%d = %s[_t%d]",
-                           t + 1, base, t)) {
-        return 0;
-    }
+    actual = (*temporales)++;
 
-    *temporales += 2;
+    sprintf(lineas[0], "_t%d = %s * %d",
+            actual, indice, ancho);
+
+    sprintf(lineas[1], "_t%d = %s[_t%d]",
+            *temporales, base, actual);
+
+    (*temporales)++;
 
     return 2;
 }
 
-
 int emitir_acceso_2d(char lineas[][64], int max,
-                     const char *base, const char *i,
-                     const char *j, int filas,
-                     int ancho, int *temporales) {
+                     const char *base,
+                     const char *i,
+                     const char *j,
+                     int filas,
+                     int ancho,
+                     int *temporales)
+{
+    int t0, t1, t2, t3;
 
-    int t;
-
-    if (!lineas || !base || !i || !j || !temporales ||
-        max < 4 || filas <= 0 || ancho <= 0) {
+    if (!lineas || !base || !i || !j || !temporales)
         return 0;
-    }
 
-    t = *temporales;
-
-    if (!guardar_operacion(lineas, 0, "_t%d = %s * %d",
-                           t, i, filas)) {
+    if (max < 4 || filas <= 0 || ancho <= 0)
         return 0;
-    }
 
-    if (snprintf(lineas[1], 64, "_t%d = _t%d + %s",
-                 t + 1, t, j) >= 64) {
-        return 0;
-    }
+    t0 = (*temporales)++;
+    t1 = (*temporales)++;
+    t2 = (*temporales)++;
+    t3 = (*temporales)++;
 
-    if (!guardar_operacion(lineas, 2, "_t%d = _t%d * %d",
-                           t + 2, "_t1", ancho)) {
-        return 0;
-    }
+    sprintf(lineas[0], "_t%d = %s * %d",
+            t0, i, filas);
 
-    if (snprintf(lineas[3], 64, "_t%d = %s[_t%d]",
-                 t + 3, base, t + 2) >= 64) {
-        return 0;
-    }
+    sprintf(lineas[1], "_t%d = _t%d + %s",
+            t1, t0, j);
 
-    *temporales += 4;
+    sprintf(lineas[2], "_t%d = _t%d * %d",
+            t2, t1, ancho);
+
+    sprintf(lineas[3], "_t%d = %s[_t%d]",
+            t3, base, t2);
 
     return 4;
 }
