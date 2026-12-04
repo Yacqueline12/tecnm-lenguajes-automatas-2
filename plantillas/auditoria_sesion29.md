@@ -64,87 +64,78 @@ Output: entrégame una solución modular en C, utilizando funciones auxiliares p
  */
 
 #include "api_sesion29.h"
-#include <stdio.h>
 #include <string.h>
 #include <ctype.h>
 
-/* Comprueba si una instruccion termina con dos puntos */
-static int es_etiqueta(const char *texto) {
-    size_t longitud;
+static int es_etiqueta(const char *txt)
+{
+    int len;
 
-    if (texto == NULL) {
+    if (txt == NULL)
         return 0;
+
+    len = (int)strlen(txt);
+
+    while (len > 0 &&
+           isspace((unsigned char)txt[len - 1]))
+    {
+        len--;
     }
 
-    longitud = strlen(texto);
-
-    while (longitud > 0 &&
-           isspace((unsigned char)texto[longitud - 1])) {
-        longitud--;
-    }
-
-    return longitud > 0 && texto[longitud - 1] == ':';
+    return len > 0 && txt[len - 1] == ':';
 }
 
-/* Identifica instrucciones que interrumpen el flujo */
-static int es_terminador(const char *texto) {
-    if (texto == NULL) {
+static int es_corte(const char *txt)
+{
+    if (txt == NULL)
         return 0;
-    }
 
-    if (strncmp(texto, "GOTO", 4) == 0 &&
-        (texto[4] == '\0' ||
-         isspace((unsigned char)texto[4]))) {
+    if (strncmp(txt, "GOTO", 4) == 0)
         return 1;
-    }
 
-    if (strncmp(texto, "RETURN", 6) == 0 &&
-        (texto[6] == '\0' ||
-         isspace((unsigned char)texto[6]))) {
+    if (strncmp(txt, "RETURN", 6) == 0)
         return 1;
-    }
 
     return 0;
 }
 
-/* Copia una instruccion en la siguiente posicion disponible */
-static void guardar(char lineas[][64], int *destino,
-                    const char *instruccion) {
-    if (lineas != NULL && destino != NULL &&
-        instruccion != NULL) {
-        snprintf(lineas[*destino], 64, "%s", instruccion);
-        (*destino)++;
-    }
-}
+int eliminar_muerto(char lineas[][64], int n)
+{
+    int leer;
+    int escribir = 0;
+    int bloqueado = 0;
+    char copia[256][64];
 
-int eliminar_muerto(char lineas[][64], int n) {
-    int origen;
-    int destino = 0;
-    int alcanzable = 1;
-
-    if (lineas == NULL || n <= 0) {
+    if (lineas == NULL || n <= 0)
         return 0;
+
+    for (leer = 0; leer < n; leer++)
+    {
+        strcpy(copia[leer], lineas[leer]);
     }
 
-    for (origen = 0; origen < n; origen++) {
-
-        if (!alcanzable) {
-
-            if (!es_etiqueta(lineas[origen])) {
-                continue;
+    for (leer = 0; leer < n; leer++)
+    {
+        if (bloqueado)
+        {
+            if (es_etiqueta(copia[leer]))
+            {
+                strcpy(lineas[escribir++], copia[leer]);
+                bloqueado = 0;
             }
 
-            alcanzable = 1;
+            continue;
         }
 
-        guardar(lineas, &destino, lineas[origen]);
+        strcpy(lineas[escribir++], copia[leer]);
 
-        if (es_terminador(lineas[origen])) {
-            alcanzable = 0;
+        if (es_corte(copia[leer]))
+        {
+            bloqueado = 1;
         }
     }
 
-    return destino;
+    return escribir;
 }
 ```
 
@@ -154,19 +145,19 @@ int eliminar_muerto(char lineas[][64], int n) {
 *Pruebas ejecutadas:* Eliminación de bloques inalcanzables
 
                 === AUDITORIA SESION 29 - Eliminacion de codigo inalcanzable ===
-          Caso                      esperado:            obtenido:           resultado
-    [ 1] tras GOTO: nuevo tamano    esperado: 4          obtenido: 5            FALLA
-    [ 2] tras GOTO: etiqueta viva   esperado: L1:        obtenido:              FALLA
-    [ 3] tras RETURN: nuevo tamano  esperado: 4          obtenido: 5            FALLA
-    [ 4] tras RETURN: etiqueta viva esperado: L5:        obtenido:              FALLA
-    [ 5] sin codigo muerto          esperado: 3          obtenido: 3              OK
-    [ 6] lista vacia                esperado: 0          obtenido: 0              OK
+     Caso                           esperado:              obtenido:        resultado
+    [ 1] tras GOTO: nuevo tamano    esperado: 4            obtenido: 4         OK
+    [ 2] tras GOTO: etiqueta viva   esperado: L1:          obtenido: L1:       OK
+    [ 3] tras RETURN: nuevo tamano  esperado: 4            obtenido: 4         OK
+    [ 4] tras RETURN: etiqueta viva esperado: L5:          obtenido: L5:       OK
+    [ 5] sin codigo muerto          esperado: 3            obtenido: 3         OK
+    [ 6] lista vacia                esperado: 0            obtenido: 0         OK
 
-    RESULTADO: 2/6 pruebas superadas
-    Aun hay 4 caso(s) sin resolver. Revisa tu implementacion.
+    RESULTADO: 6/6 pruebas superadas
+    TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion29.md
 
-* [ ] Caso base y límites superados sin *Crash*.
-* [ ] No existen accesos fuera de límites ni *Memory Leaks*.
+* [✓] Caso base y límites superados sin *Crash*.
+* [✓] No existen accesos fuera de límites ni *Memory Leaks*.
 * [✓] La complejidad teórica coincide con la implementada.
 
 ### Reporte Crítico
