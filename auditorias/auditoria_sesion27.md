@@ -149,24 +149,25 @@ int emitir_acceso_2d(char lineas[][64], int max,
 ## 4. Fase 3: El Auditor (Resultados del Test Harness)
 *Pruebas ejecutadas:* Arreglos multidimensionales en TAC
 
-                  === AUDITORIA SESION 27 - Desplazamientos para arreglos 1D y 2D ===
-      Caso                      esperado:               obtenido:            resultado
-    [ 1] 1D: i * 4              esperado: _t0 = i * 4   obtenido: _t0 = i * 4    OK
-    [ 2] 1D: A[_t0]             esperado: _t1 = A[_t0]  obtenido: _t1 = A[_t0]   OK
-    [ 3] 2D: i * 3              esperado: _t0 = i * 3   obtenido: _t0 = i * 3    OK
-    [ 4] 2D: offset por ancho
+                 === AUDITORIA SESION 27 - Desplazamientos para arreglos 1D y 2D ===
+            Caso                esperado:               obtenido:           resultado
+      [ 1] 1D: i * 4            esperado: _t0 = i * 4   obtenido: _t0 = i * 4   OK
+      [ 2] 1D: A[_t0]           esperado: _t1 = A[_t0]  obtenido: _t1 = A[_t0]  OK
+      [ 3] 2D: i * 3            esperado: _t0 = i * 3   obtenido: _t0 = i * 3   OK
+      [ 4] 2D: offset por ancho
      esperado: _t2 = _t1 * 4
-     obtenido: _t2 = _t88290026 * 4
-     -> FALLA
-     [ 5] 2D: M[_t2]             esperado: _t3 = M[_t2]   obtenido: _t3 = M[_t2]  OK
-     [ 6] base NULL (sin acceso) esperado: 0              obtenido: 0             OK
+     obtenido: _t2 = _t1 * 4
+     -> OK
+     [ 5] 2D: M[_t2]              esperado: _t3 = M[_t2]  obtenido: _t3 = M[_t2]  OK
+     [ 6] base NULL (sin acceso)  esperado: 0            obtenido: 0            OK
 
-     RESULTADO: 5/6 pruebas superadas
-     Aun hay 1 caso(s) sin resolver. Revisa tu implementacion.
+     RESULTADO: 6/6 pruebas superadas
+     TODO EN VERDE. Documenta tu auditoria en auditorias/auditoria_sesion27.md
+
 
 * [✓] Caso base y límites superados sin *Crash*.
-* [ ] No existen accesos fuera de límites ni *Memory Leaks*.
-* [ ] La complejidad teórica coincide con la implementada.
+* [✓] No existen accesos fuera de límites ni *Memory Leaks*.
+* [✓] La complejidad teórica coincide con la implementada.
 
 ### Reporte Crítico
 *¿Qué caso borde o problema omitió la IA y cómo lo solucionaste?*
