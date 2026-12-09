@@ -153,7 +153,7 @@ int emitir_funcion(const char *nombre, int retorno, char *salida, int cap) {
 
 ### Reporte Crítico
 *¿Qué caso borde o problema omitió la IA y cómo lo solucionaste?*
-> Identifiqué que las pruebas del Test Harness no contemplaban todos los posibles casos límite, como un puntero `salida` nulo, una capacidad igual a cero o negativa, un nombre de función vacío y nombres muy largos. Para atender estos posibles problemas, revisé las validaciones de la implementación y confirmé que se comprueban los punteros y la capacidad antes de escribir. También se utiliza `snprintf()` para calcular el espacio necesario y evitar modificar el buffer cuando no tiene capacidad suficiente. De esta manera, se reduce el riesgo de escribir fuera de los límites de memoria y se garantiza que la función devuelva `-1` cuando los parámetros no son válidos o el espacio resulta insuficiente.
+> Identifiqué que no había considerado todos los casos límite al realizar las pruebas, como cuando el puntero de salida es nulo, la capacidad del buffer es cero o negativa, o el nombre de la función es demasiado largo. Para solucionarlo, revisé mi código y agregué validaciones para comprobar los punteros y la capacidad antes de escribir. También utilicé `snprintf()` para calcular el espacio necesario y asegurarme de que el ensamblador se escribiera únicamente cuando el buffer tuviera suficiente espacio. Así evité modificar el contenido del buffer cuando no había espacio suficiente y reduje el riesgo de errores de memoria.
 
 ---
 **Firma digital:** [Yacqueline12]
